@@ -1,0 +1,28 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "feather-rp2040-usb-host",
+      "displayName": "Adafruit Feather RP2040 USB Host",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_MAKE_PROGRAM": "C:/Users/cbarn/AppData/Local/Microsoft/WinGet/Packages/Ninja-build.Ninja_Microsoft.Winget.Source_8wekyb3d8bbwe/ninja.exe",
+        "PICO_SDK_PATH": "C:/Users/cbarn/SourceCodeProjects/pico-sdk",
+        "PICO_BOARD": "adafruit_feather_rp2040_usb_host"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "feather-rp2040-usb-host",
+      "configurePreset": "feather-rp2040-usb-host"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+/build/
+/CMakeFiles/
+/CMakeCache.txt
+/Testing/
+/compile_commands.json
+/.cache/
+/.vscode/*.code-workspace
+/.vscode/cmake-kits.json
+*.uf2

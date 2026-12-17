@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "raspberry-pi.raspberry-pi-pico",
+    "ms-vscode.cmake-tools",
+    "ms-vscode.cpptools",
+    "ms-vscode.vscode-serial-monitor",
+    "marus25.cortex-debug",
+    "github.vscode-pull-request-github"
+  ]
+}

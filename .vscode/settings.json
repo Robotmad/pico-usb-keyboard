@@ -1,0 +1,12 @@
+{
+  "cmake.configureOnOpen": false,
+  "cmake.useCMakePresets": "always",
+  "cmake.generator": "Ninja",
+  "cmake.configureEnvironment": {
+    "PICO_SDK_PATH": "C:/Users/cbarn/SourceCodeProjects/pico-sdk",
+    "PICO_BOARD": "adafruit_feather_rp2040_usb_host",
+    "PICO_TOOLCHAIN_PATH": "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1"
+  },
+  "C_Cpp.default.compilerPath": "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/bin/arm-none-eabi-gcc.exe",
+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
+}
