@@ -17,11 +17,17 @@ extern "C" {
 #define CFG_TUSB_DEBUG 0
 #endif
 
-// Host only, on the PIO-USB root hub (rhport 1). The native USB port is unused.
-#define CFG_TUD_ENABLED 0
+// Native USB device CDC diagnostics plus PIO-USB host on rhport 1.
+#define CFG_TUD_ENABLED 1
 #define CFG_TUH_ENABLED 1
 #define CFG_TUH_RPI_PIO_USB 1
 #define BOARD_TUH_RHPORT 1
+
+#define CFG_TUD_ENDPOINT0_SIZE 64
+#define CFG_TUD_CDC 1
+#define CFG_TUD_CDC_RX_BUFSIZE 256
+#define CFG_TUD_CDC_TX_BUFSIZE 256
+#define CFG_TUD_CDC_EP_BUFSIZE 64
 
 #define CFG_TUH_ENUMERATION_BUFSIZE 256
 

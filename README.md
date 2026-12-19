@@ -36,3 +36,20 @@ The build produces `build/pico_usb_keyboard.uf2`.
 - FPGA UART RX: Tang Nano 20K UART input
 - Ground: common ground between the Feather and FPGA
 - UART settings: 115200 baud, 8 data bits, no parity, 1 stop bit
+
+## Status LED
+
+- Booting: NeoPixel off
+- Waiting for a keyboard: blue
+- Keyboard connected: green
+- Unsupported HID device or mixed keyboard/unsupported-HID device: orange
+- Keyboard plus Consumer Control HID interface: green
+- Non-HID USB device or invalid keyboard report: red
+- Connected keyboard key-state change: green blinks with the existing red board LED pulse
+
+## USB diagnostics
+
+Connect the Feather RP2040 USB-C port to a computer and open its CDC serial port
+to view USB enumeration and HID classification logs. The firmware reports device
+VID/PID, USB speed, device descriptor values, HID interface protocols and report
+descriptor usage values.
