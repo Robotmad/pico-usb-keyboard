@@ -26,3 +26,13 @@ Build the project with:
 ```powershell
 cmake --build --preset feather-rp2040-usb-host
 ```
+
+The build produces `build/pico_usb_keyboard.uf2`.
+
+## Hardware connections
+
+- USB keyboard: Adafruit Feather RP2040 USB Host USB-A port
+- Keyboard UART TX: Feather GPIO0
+- FPGA UART RX: Tang Nano 20K UART input
+- Ground: common ground between the Feather and FPGA
+- UART settings: 115200 baud, 8 data bits, no parity, 1 stop bit

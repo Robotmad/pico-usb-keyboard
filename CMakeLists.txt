@@ -6,4 +6,27 @@ project(pico_usb_keyboard C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
+set(PICO_BOARD adafruit_feather_rp2040_usb_host CACHE STRING "Board type")
+set(PICO_PIO_USB_PATH "${PICO_SDK_PATH}/lib/tinyusb/hw/mcu/raspberry_pi/Pico-PIO-USB"
+    CACHE PATH "Path to Pico-PIO-USB")
+
 pico_sdk_init()
+
+add_executable(${PROJECT_NAME} main.c)
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    pico_stdlib
+    tinyusb_host
+)
+
+if (TARGET tinyusb_pico_pio_usb)
+    target_link_libraries(${PROJECT_NAME} PRIVATE tinyusb_pico_pio_usb)
+endif()
+
+# UART0 TX carries the keyboard frames, so keep stdio off it.
+pico_enable_stdio_uart(${PROJECT_NAME} 0)
+pico_enable_stdio_usb(${PROJECT_NAME} 0)
+
+pico_add_extra_outputs(${PROJECT_NAME})
