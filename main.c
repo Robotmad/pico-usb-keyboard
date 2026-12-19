@@ -10,8 +10,6 @@
  * emits in states 2/3/4. keyboard.s in chapter 21 of 6502-gate-by-gate matches
  * 01, 02 and 80 after 57 AB and skips the contents of 02 (mouse) and 80
  * (status/LED), so 01 frames are all that is needed.
- *
- * UNTESTED. Verify pin numbers against the Adafruit pinout page.
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -66,8 +64,8 @@ static char log_buffer[LOG_BUFFER_SIZE];
 static uint16_t log_start;
 static uint16_t log_end;
 static uint16_t log_count;
-static uint64_t cdc_next_drain_us;
 static critical_section_t cdc_log_lock;
+static bool cdc_dtr_seen;
 
 #define NEOPIXEL_BLUE   PICO_COLORED_STATUS_LED_COLOR_FROM_RGB(0, 0, 64)
 #define NEOPIXEL_GREEN  PICO_COLORED_STATUS_LED_COLOR_FROM_RGB(0, 64, 0)
@@ -105,12 +103,6 @@ static void cdc_drain_log(void)
         return;
     }
 
-    uint64_t now = time_us_64();
-    if (now < cdc_next_drain_us) {
-        return;
-    }
-    cdc_next_drain_us = now + 10000;
-
     critical_section_enter_blocking(&cdc_log_lock);
     if (log_count == 0) {
         critical_section_exit(&cdc_log_lock);
@@ -145,6 +137,33 @@ static void cdc_drain_log(void)
     }
     critical_section_exit(&cdc_log_lock);
     tud_cdc_write_flush();
+}
+
+static void cdc_append_banner(void)
+{
+    char banner[512];
+    snprintf(banner, sizeof banner,
+             "\r\n========================================\r\n"
+             " pico-usb-keyboard %s (%s)\r\n"
+             " release: %s\r\n"
+             "========================================\r\n",
+             PICO_USB_KEYBOARD_VERSION,
+             PICO_USB_KEYBOARD_RELEASE_TAG,
+             PICO_USB_KEYBOARD_RELEASE_URL);
+    cdc_log_append(banner);
+}
+
+static void cdc_reset_for_connection(void)
+{
+    tud_cdc_write_clear();
+
+    critical_section_enter_blocking(&cdc_log_lock);
+    log_start = 0;
+    log_end = 0;
+    log_count = 0;
+    critical_section_exit(&cdc_log_lock);
+
+    cdc_append_banner();
 }
 
 static const char *hid_protocol_name(uint8_t protocol)
@@ -536,6 +555,7 @@ void tuh_hid_report_received_cb(uint8_t dev_addr, uint8_t instance,
 
 void tud_mount_cb(void)
 {
+    cdc_reset_for_connection();
     cdc_log_append("[USB] native CDC mounted\r\n");
 }
 
@@ -563,9 +583,22 @@ void tud_cdc_rx_cb(uint8_t itf)
 void tud_cdc_line_state_cb(uint8_t itf, bool dtr, bool rts)
 {
     (void) rts;
+    if (dtr && !cdc_dtr_seen) {
+        cdc_reset_for_connection();
+    }
+    cdc_dtr_seen = dtr;
     cdc_log("[CDC] interface %u line state: DTR=%u RTS=%u\r\n",
             itf, dtr ? 1U : 0U, rts ? 1U : 0U);
-    cdc_next_drain_us = 0;
+    cdc_drain_log();
+}
+
+void tud_cdc_line_coding_cb(uint8_t itf, cdc_line_coding_t const *coding)
+{
+    cdc_reset_for_connection();
+    cdc_dtr_seen = true;
+    cdc_log("[CDC] interface %u line coding: %u baud, %u data bits, parity=%u, stop=%u\r\n",
+            itf, coding->bit_rate, coding->data_bits,
+            coding->parity, coding->stop_bits);
     cdc_drain_log();
 }
 

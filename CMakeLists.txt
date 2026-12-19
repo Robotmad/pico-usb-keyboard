@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.13)
 
 include(pico_sdk_import.cmake)
 
-project(pico_usb_keyboard C CXX ASM)
+project(pico_usb_keyboard VERSION 1.0.0 LANGUAGES C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
@@ -16,6 +16,15 @@ pico_sdk_init()
 add_executable(${PROJECT_NAME} main.c usb_descriptors.c)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+
+set(FIRMWARE_RELEASE_TAG "v${PROJECT_VERSION}")
+set(FIRMWARE_RELEASE_URL
+    "https://github.com/Robotmad/pico-usb-keyboard/releases/tag/${FIRMWARE_RELEASE_TAG}")
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    PICO_USB_KEYBOARD_VERSION="${PROJECT_VERSION}"
+    PICO_USB_KEYBOARD_RELEASE_TAG="${FIRMWARE_RELEASE_TAG}"
+    PICO_USB_KEYBOARD_RELEASE_URL="${FIRMWARE_RELEASE_URL}"
+)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     pico_stdlib
